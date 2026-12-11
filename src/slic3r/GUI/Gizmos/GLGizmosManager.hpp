@@ -251,6 +251,8 @@ public:
     EType get_gizmo_from_name(const std::string& gizmo_name) const;
 
     bool is_running() const;
+    // Gizmos that keep the right-click context menu available (Move / Rotate / Scale)
+    bool allows_context_menu() const { return m_current == Undefined || m_current == Move || m_current == Rotate || m_current == Scale; }
     bool handle_shortcut(int key);
 
     bool is_dragging() const;
