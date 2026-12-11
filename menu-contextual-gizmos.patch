@@ -1,0 +1,39 @@
+diff --git a/src/slic3r/GUI/GLCanvas3D.cpp b/src/slic3r/GUI/GLCanvas3D.cpp
+index 9d35387..c7ff6b3 100644
+--- a/src/slic3r/GUI/GLCanvas3D.cpp
++++ b/src/slic3r/GUI/GLCanvas3D.cpp
+@@ -6052,7 +6052,7 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
+             logical_pos = logical_pos.cwiseQuotient(Vec2d(factor, factor));
+ #endif // ENABLE_RETINA_GL
+ 
+-            if (!m_mouse.ignore_right_up && m_gizmos.get_current_type() == GLGizmosManager::EType::Undefined) {
++            if (!m_mouse.ignore_right_up && m_gizmos.allows_context_menu()) {
+                 //BBS post right click event
+                 if (!m_hover_plate_idxs.empty()) {
+                     post_event(RBtnPlateEvent(EVT_GLCANVAS_PLATE_RIGHT_CLICK, { logical_pos, m_hover_plate_idxs.front() }));
+diff --git a/src/slic3r/GUI/Gizmos/GLGizmosManager.cpp b/src/slic3r/GUI/Gizmos/GLGizmosManager.cpp
+index 8e01ec1..1aafd6c 100644
+--- a/src/slic3r/GUI/Gizmos/GLGizmosManager.cpp
++++ b/src/slic3r/GUI/Gizmos/GLGizmosManager.cpp
+@@ -764,7 +764,7 @@ bool GLGizmosManager::on_mouse(const wxMouseEvent &mouse_event)
+         m_gizmos[m_current]->on_mouse(mouse_event))
+         return true;
+ 
+-    if (mouse_event.RightUp() && m_current != EType::Undefined && !m_parent.is_mouse_dragging()) {
++    if (mouse_event.RightUp() && !allows_context_menu() && !m_parent.is_mouse_dragging()) {
+         // Prevent default right context menu in gizmos
+         return true;
+     }
+diff --git a/src/slic3r/GUI/Gizmos/GLGizmosManager.hpp b/src/slic3r/GUI/Gizmos/GLGizmosManager.hpp
+index 73b962b..eb7b534 100644
+--- a/src/slic3r/GUI/Gizmos/GLGizmosManager.hpp
++++ b/src/slic3r/GUI/Gizmos/GLGizmosManager.hpp
+@@ -251,6 +251,8 @@ public:
+     EType get_gizmo_from_name(const std::string& gizmo_name) const;
+ 
+     bool is_running() const;
++    // Gizmos that keep the right-click context menu available (Move / Rotate / Scale)
++    bool allows_context_menu() const { return m_current == Undefined || m_current == Move || m_current == Rotate || m_current == Scale; }
+     bool handle_shortcut(int key);
+ 
+     bool is_dragging() const;
